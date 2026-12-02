@@ -12,3 +12,7 @@ images/
 
 # Virtual environments
 .venv
+
+# Google Drive OAuth
+credentials.json
+token.json

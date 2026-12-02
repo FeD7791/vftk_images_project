@@ -1,0 +1,33 @@
+Bootstrap: docker
+From: ubuntu:22.04
+%files
+%post
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+
+apt-get install -y build-essential git wget ca-certificates
+apt-get install -y gfortran
+apt-get update && apt-get install -y python3-venv python3-dev
+
+python3 -m venv /opt/python
+wget -qO- https://astral.sh/uv/install.sh | sh
+mv /root/.local/bin/uv /usr/local/bin/uv
+uv pip install --python /opt/python/bin/python "numpy==1.26.4" "scipy==1.13.1" "PyYAML==6.0.2"
+git clone --branch v0.0.1 https://github.com/FeD7791/voidfinder /opt/voidfinder
+cd /opt/voidfinder
+make -C voidfinder/box
+%environment
+export PATH=/opt/python/bin:$PATH
+export PYTHONPATH=/opt/voidfinder:$PYTHONPATH
+%runscript
+exec "$@"
+%test
+test -x /opt/voidfinder/voidfinder/box/bin/grow_spheres.exe
+test -x /opt/voidfinder/voidfinder/box/bin/recentring.exe
+test -x /opt/voidfinder/voidfinder/box/bin/overlapping.exe
+/opt/python/bin/python -c 'from voidfinder.box import SphericalVoidFinder'
+%labels
+name epaillasvf
+version 0.0.1
+Repository https://github.com/FeD7791/voidfinder
+RepositoryVersion v0.0.1

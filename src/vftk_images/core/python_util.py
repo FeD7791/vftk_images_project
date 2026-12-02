@@ -20,9 +20,6 @@ def install_native_python(filepath, path="/opt/python"):
     -----
     The system Python itself is not installed by this method. Only the
     ``python3-venv`` package is installed to provide the ``venv`` module.
-
-    A symbolic link is also created so that ``python`` points to the
-    system ``python3`` executable.
     """
 
 
@@ -31,7 +28,7 @@ def install_native_python(filepath, path="/opt/python"):
     write_values(
         filepath=filepath,
         header="%post",
-        lines="apt-get update && apt-get install -y python3-venv python3.8-dev\n"
+        lines="apt-get update && apt-get install -y python3-venv python3-dev\n"
     )
 
 

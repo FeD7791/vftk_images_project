@@ -1,0 +1,29 @@
+Bootstrap: docker
+From: ubuntu:22.04
+%files
+%post
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+
+apt-get install -y build-essential git wget ca-certificates
+apt-get install -y gfortran
+git clone --branch v0.0.1 https://github.com/FeD7791/VFTK-AVISM /opt/avism
+cd /opt/avism
+mkdir -p build
+make PERIODIC=0 FFLAGS="-O3 -fopenmp -ffast-math -flto=auto -J bin"
+mv avism.x build/avism_nonperiodic.x
+make clean
+make PERIODIC=1 FFLAGS="-O3 -fopenmp -ffast-math -flto=auto -J bin"
+mv avism.x build/avism_periodic.x
+%environment
+export PATH=/opt/avism/build:$PATH
+%runscript
+exec "$@"
+%test
+test -x /opt/avism/build/avism_nonperiodic.x
+test -x /opt/avism/build/avism_periodic.x
+%labels
+name avism
+version 0.0.1
+Repository https://github.com/FeD7791/VFTK-AVISM
+RepositoryVersion v0.0.1

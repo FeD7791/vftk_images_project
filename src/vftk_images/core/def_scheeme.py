@@ -4,6 +4,7 @@ import pathlib
 import attrs
 
 from . import util, python_util
+from .. import drive
 
 
 @attrs.define
@@ -86,8 +87,8 @@ class GenerateImage(ABC):
             for header in self._basic_scheeme:
                 f.write(f"{header}\n")
         
-        self.add_labels(labels=self._project_name)
-        self.add_labels(labels=self._version)
+        self.add_labels(labels=f"name {self._project_name}")
+        self.add_labels(labels=f"version {self._version}")
 
 
     def add_files(self, input_path):
@@ -110,7 +111,7 @@ class GenerateImage(ABC):
         util.files(
             filepath=self._workdir_def,
             input_path=input_path,
-            output_container_path=self._apptainer_dir / input_path.name
+            output_container_path=self._apptainer_dir
             )
         
 
@@ -252,6 +253,35 @@ class GenerateImage(ABC):
         util.build_sif(
             self._workdir_def,
             self._workdir_sif
+        )
+
+    def upload(
+        self,
+        service,
+        folder_id="1h3y7n2ePFYEt46CbVtiozbVginn5aSn1",
+        overwrite=False,
+    ):
+        """Upload the built SIF image to the Google Drive images folder.
+
+        Parameters
+        ----------
+        service : googleapiclient.discovery.Resource
+            Drive v3 service, see ``vftk_images.drive.drive_service``.
+        folder_id : str, optional
+            Id of the Drive folder that hosts the images.
+        overwrite : bool, optional
+            Replace an existing image with the same name and version.
+
+        Returns
+        -------
+        dict
+            Keys ``name``, ``version``, ``id`` and ``sha256`` of the image.
+        """
+        return drive.upload_image(
+            service=service,
+            sif_path=self._workdir_sif,
+            folder_id=folder_id,
+            overwrite=overwrite,
         )
 
     def clear_section(self, section):

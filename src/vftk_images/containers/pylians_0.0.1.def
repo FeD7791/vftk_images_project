@@ -1,0 +1,27 @@
+Bootstrap: docker
+From: ubuntu:22.04
+%files
+%post
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+
+apt-get install -y build-essential git wget ca-certificates
+apt-get update && apt-get install -y python3-venv python3-dev
+
+python3 -m venv /opt/python
+git clone --branch v0.0.1 https://github.com/FeD7791/VFTK-Pylians3 /opt/pylians
+cd /opt/pylians
+sed -i 's/-march=native/-march=x86-64/' setup.py
+/opt/python/bin/pip install --upgrade pip
+/opt/python/bin/pip install .
+%environment
+export PATH=/opt/python/bin:$PATH
+%runscript
+exec "$@"
+%test
+/opt/python/bin/python -c 'import MAS_library, void_library'
+%labels
+name pylians
+version 0.0.1
+Repository https://github.com/FeD7791/VFTK-Pylians3
+RepositoryVersion v0.0.1

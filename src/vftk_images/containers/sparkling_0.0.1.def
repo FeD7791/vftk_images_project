@@ -1,0 +1,38 @@
+Bootstrap: docker
+From: ubuntu:22.04
+%files
+%post
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+
+apt-get install -y build-essential git wget ca-certificates
+apt-get install -y libgsl-dev
+apt-get install -y libopenmpi-dev
+apt-get install -y openmpi-bin
+wget -q https://github.com/Kitware/CMake/releases/download/v4.2.3/cmake-4.2.3-linux-$(uname -m).sh -O /tmp/cmake.sh
+chmod +x /tmp/cmake.sh
+/tmp/cmake.sh --skip-license --prefix=/usr/local
+rm /tmp/cmake.sh
+cmake --version
+git clone --branch v0.0.1 https://gitlab.com/FeD7791/vftk-sparkling /opt/Sparkling
+cd /opt/Sparkling
+rm -rf build
+mkdir build
+cd build
+cmake ..
+make -j$(nproc)
+%environment
+export PATH=/opt/Sparkling/build:$PATH
+%runscript
+cd /opt/Sparkling
+exec "$@"
+%test
+test -x /opt/Sparkling/build/sparkling_box
+test -x /opt/Sparkling/build/sparkling_survey
+which mpirun
+which mpicc
+%labels
+name sparkling
+version 0.0.1
+Repository https://gitlab.com/FeD7791/vftk-sparkling
+RepositoryVersion v0.0.1

@@ -1,0 +1,33 @@
+# Source repositories used to build the VFTK images.
+#
+# Each entry is a fork that keeps the void finder code fixed.
+#   url     : fork repository.
+#   version : git tag of the fork used to build the image (empty until tagged).
+
+[sparkling]
+url = "https://gitlab.com/FeD7791/vftk-sparkling"
+version = "v0.0.1"
+
+[popcorn]
+url = "https://gitlab.com/FeD7791/vftk-popcorn-void-finder"
+version = "v0.0.1"
+
+[revolver]
+url = "https://github.com/FeD7791/Revolver"
+version = "v0.0.1"
+
+[epaillasvf]
+url = "https://github.com/FeD7791/voidfinder"
+version = "v0.0.1"
+
+[zobov]
+url = "https://github.com/FeD7791/zobov_legacy"
+version = "v0.0.1"
+
+[avism]
+url = "https://github.com/FeD7791/VFTK-AVISM"
+version = "v0.0.1"
+
+[pylians]
+url = "https://github.com/FeD7791/VFTK-Pylians3"
+version = "v0.0.1"

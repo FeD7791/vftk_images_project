@@ -1,0 +1,25 @@
+Bootstrap: docker
+From: ubuntu:22.04
+%files
+%post
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+
+apt-get install -y build-essential git wget ca-certificates
+git clone --branch v0.0.1 https://github.com/FeD7791/zobov_legacy /opt/zobov
+cd /opt/zobov
+make
+%environment
+export PATH=/opt/zobov/bin:$PATH
+%runscript
+exec "$@"
+%test
+test -x /opt/zobov/bin/vozinit
+test -x /opt/zobov/bin/voz1b1
+test -x /opt/zobov/bin/voztie
+test -x /opt/zobov/bin/jozov
+%labels
+name zobov
+version 0.0.1
+Repository https://github.com/FeD7791/zobov_legacy
+RepositoryVersion v0.0.1

@@ -13,7 +13,7 @@ def test_sparkling_image():
 
         gen = SparklingImage(
             project_name="sparkling",
-            version="0.0.2",
+            version="0.0.1",
             workdir_def=tempdir,
             workdir_sif=tempdir,
         )
@@ -25,7 +25,7 @@ def test_sparkling_image():
             [
                 "apptainer",
                 "test",
-                str(tempdir / "sparkling_0.0.2.sif"),
+                str(tempdir / "sparkling_0.0.1.sif"),
             ],
             check=True,
             capture_output=True,

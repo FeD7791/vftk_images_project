@@ -2,6 +2,7 @@ import pathlib
 
 import attrs
 
+from . import drive
 from .core import GenerateImage
 
 containers_path = pathlib.Path(__file__).parent.absolute() / "containers"
@@ -121,10 +122,14 @@ class RevolverImage(GenerateImage):
         )
 
 
-gen = RevolverImage(
-    os_from="ubuntu:20.04",
-    project_name="revolver",
-    version="0.0.1",
-    workdir_def=containers_path,
-    workdir_sif=images_path,
-)
+if __name__ == "__main__":
+    gen = RevolverImage(
+        os_from="ubuntu:20.04",
+        project_name="revolver",
+        version="0.0.1",
+        workdir_def=containers_path,
+        workdir_sif=images_path,
+    )
+    gen.pipeline()
+    gen.to_sif()
+    gen.upload(drive.drive_service(), overwrite=False)

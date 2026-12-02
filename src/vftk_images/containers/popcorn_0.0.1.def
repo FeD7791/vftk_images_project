@@ -1,0 +1,28 @@
+Bootstrap: docker
+From: ubuntu:22.04
+%files
+%post
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+
+apt-get install -y build-essential git wget ca-certificates
+apt-get install -y libopenmpi-dev
+apt-get install -y openmpi-bin
+git clone --branch v0.0.1 https://gitlab.com/FeD7791/vftk-popcorn-void-finder /opt/popcorn
+cd /opt/popcorn
+git submodule update --init --recursive
+make -j$(nproc)
+%environment
+export PATH=/opt/popcorn:$PATH
+%runscript
+exec "$@"
+%test
+test -x /opt/popcorn/pvf.svf
+test -x /opt/popcorn/pvf.popcorn
+test -x /opt/popcorn/pvf.cleanpop
+which mpirun
+%labels
+name popcorn
+version 0.0.1
+Repository https://gitlab.com/FeD7791/vftk-popcorn-void-finder
+RepositoryVersion v0.0.1

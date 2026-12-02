@@ -1,11 +1,14 @@
 import pathlib
+import tomllib
 
 import attrs
 
+from . import drive
 from .core import GenerateImage
 
 containers_path = pathlib.Path(__file__).parent.absolute() / "containers"
 images_path = pathlib.Path(__file__).parent.absolute() / "images"
+repositories_path = pathlib.Path(__file__).parent.absolute() / "repositories.toml"
 
 @attrs.define
 class SparklingImage(GenerateImage):
@@ -15,6 +18,11 @@ class SparklingImage(GenerateImage):
     def pipeline(self):
         """Build the complete Sparkling Apptainer image."""
 
+        repository = tomllib.loads(repositories_path.read_text())["sparkling"]
+
+        self.add_post_env_vars(
+            {"DEBIAN_FRONTEND":"noninteractive"}
+        )
         self.add_build_tools()
 
         self.system_libraries(
@@ -27,7 +35,7 @@ class SparklingImage(GenerateImage):
 
         self.compile_source(
             commands=[
-                "wget -q https://github.com/Kitware/CMake/releases/download/v4.2.3/cmake-4.2.3-linux-x86_64.sh -O /tmp/cmake.sh",
+                "wget -q https://github.com/Kitware/CMake/releases/download/v4.2.3/cmake-4.2.3-linux-$(uname -m).sh -O /tmp/cmake.sh",
                 "chmod +x /tmp/cmake.sh",
                 "/tmp/cmake.sh --skip-license --prefix=/usr/local",
                 "rm /tmp/cmake.sh",
@@ -36,8 +44,8 @@ class SparklingImage(GenerateImage):
         )
 
         self.git_clone(
-            repository_url="https://gitlab.com/andresruiz/Sparkling.git",
-            branch="main",
+            repository_url=repository["url"],
+            branch=repository["version"],
             destination="/opt/Sparkling",
         )
 
@@ -67,7 +75,8 @@ class SparklingImage(GenerateImage):
 
         self.add_labels(
             labels=[
-                "Repository https://gitlab.com/andresruiz/Sparkling.git",
+                f"Repository {repository['url']}",
+                f"RepositoryVersion {repository['version']}",
             ]
         )
 
@@ -83,11 +92,15 @@ class SparklingImage(GenerateImage):
 
 
 
-gen = SparklingImage(
-    project_name="sparkling",
-    version="0.0.2",
-    workdir_def=containers_path,
-    workdir_sif=images_path,
-)
+if __name__ == "__main__":
+    gen = SparklingImage(
+        project_name="sparkling",
+        version="0.0.1",
+        workdir_def=containers_path,
+        workdir_sif=images_path,
+    )
+    gen.pipeline()
+    gen.to_sif()
+    gen.upload(drive.drive_service(), overwrite=False)
 
 

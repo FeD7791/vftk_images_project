@@ -115,9 +115,8 @@ def add_python_library(filepath, packages:dict, python_path="/opt/python"):
     """
     if not isinstance(packages, dict):
         raise ValueError("packages should be dict with package:version")
-    for key, value in packages.items():
-        line = _uv_install(package=key, version=value, python_path=python_path)
-        _write_in_file(filepath=filepath, header="%post", line=line)
+    line = _uv_install(packages=packages, python_path=python_path)
+    _write_in_file(filepath=filepath, header="%post", line=line)
 
 
 
@@ -178,15 +177,16 @@ def install_uv(filepath):
     )
 
 
-def _uv_install(package, version, python_path):
-    """Generate a ``uv pip install`` command.
+def _uv_install(packages, python_path):
+    """Generate a single ``uv pip install`` command for all packages.
+
+    Installing every package in one command lets ``uv`` resolve all the
+    pinned versions together.
 
     Parameters
     ----------
-    package : str
-        Name of the Python package.
-    version : str
-        Package version.
+    packages : dict
+        Mapping between package names and versions.
     python_path : str or pathlib.PurePosixPath
         PurePosixPath to the Python environment.
 
@@ -195,7 +195,8 @@ def _uv_install(package, version, python_path):
     str
         Shell command for installing the requested package.
     """
-    return f'uv pip install --python {python_path}/bin/python "{package}=={version}"'
+    specs = " ".join(f'"{name}=={version}"' for name, version in packages.items())
+    return f"uv pip install --python {python_path}/bin/python {specs}"
 
 
 def install_build_tools(filepath):
@@ -319,7 +320,7 @@ def clear_section(filepath, header):
     header : str
         Section header whose contents should be removed.
     """
-    filepath = pathlib.PurePosixPath(filepath)
+    filepath = pathlib.Path(filepath)
 
     lines = filepath.read_text().splitlines()
 

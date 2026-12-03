@@ -1,0 +1,34 @@
+Bootstrap: docker
+From: ubuntu:22.04
+%files
+%post
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+
+apt-get install -y build-essential git wget ca-certificates
+apt-get install -y libopenmpi-dev
+apt-get install -y openmpi-bin
+apt-get install -y libfftw3-dev
+apt-get update && apt-get install -y python3-venv python3-dev
+
+python3 -m venv /opt/python
+wget -qO- https://astral.sh/uv/install.sh | sh
+mv /root/.local/bin/uv /usr/local/bin/uv
+uv pip install --python /opt/python/bin/python "numpy==1.26.4" "scipy==1.13.1" "Cython==3.0.11" "astropy==6.1.7" "pyFFTW==0.14.0" "mpi4py==4.0.3" "psutil==6.1.1" "setuptools==75.8.0" "wheel==0.45.1"
+git clone --branch v0.0.1 https://github.com/FeD7791/VFTK-VERSUS /opt/versus
+/opt/python/bin/pip install --no-build-isolation mpsort pfft-python
+/opt/python/bin/pip install --no-build-isolation git+https://github.com/MP-Gadget/pmesh@da7b574ab930836fac2410394592d62f3f04a68d
+/opt/python/bin/pip install --no-build-isolation git+https://github.com/cosmodesi/pyrecon@c9b60a631fec39828da2cbed2ce2de5e98eb10ac
+cd /opt/versus
+/opt/python/bin/pip install --no-build-isolation --no-deps .
+%environment
+export PATH=/opt/python/bin:$PATH
+%runscript
+exec "$@"
+%test
+cd /tmp && /opt/python/bin/python -c 'from VERSUS import SphericalVoids; from VERSUS.meshbuilder import DensityMesh'
+%labels
+name versus
+version 0.0.1
+Repository https://github.com/FeD7791/VFTK-VERSUS
+RepositoryVersion v0.0.1

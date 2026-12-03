@@ -31,3 +31,7 @@ version = "v0.0.1"
 [pylians]
 url = "https://github.com/FeD7791/VFTK-Pylians3"
 version = "v0.0.1"
+
+[versus]
+url = "https://github.com/FeD7791/VFTK-VERSUS"
+version = "v0.0.1"
